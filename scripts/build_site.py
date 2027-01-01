@@ -296,7 +296,7 @@ def build() -> None:
       <div>
         <p class="eyebrow">PUBLISHING PLAN</p>
         <h2>One idea for every pin slot</h2>
-        <p>Each entry includes its board suggestion and schedule slot from the supplied CSV. Use the filters above to find a day, then open the video or copy its link.</p>
+        <p>Each entry includes its board suggestion and schedule slot from the supplied CSV. Schedule slots use Pakistan time (PKT): <strong>05:00 AM</strong> and <strong>11:00 PM</strong>. Use the filters above to find a day, then open the video or copy its link.</p>
       </div>
       <div class="plan-note"><strong>Need the links and thumbnail times?</strong><p>The updated SEO CSV and <a href="video-links.csv">video-links.csv</a> contain website page links, direct video links, and the 00:06 (6-second) thumbnail frame for every available entry.</p></div>
     </section>

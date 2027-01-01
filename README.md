@@ -18,6 +18,8 @@ GitHub Pages is enabled with `main` and `/` as its publishing source. Changes mu
 - `video-links.csv` — page link, direct GitHub Pages video link, and thumbnail frame/link for each available entry.
 
 All available video posters are captured at **00:06 (6 seconds)**. The Pinterest CSV and link report include `Video Thumbnail Frame` and `Video Thumbnail Link` columns; entries 16–20 are marked as having no video or thumbnail.
+
+`Schedule Slot` values use **Pakistan time (PKT)** with **05:00 AM** and **11:00 PM** slots. Existing dates and row order are preserved.
 - `scripts/build_site.py` — regenerates the site and both link CSVs.
 
 Entries **16–20** were not present in the Drive folder and are marked **Missing from Drive folder** in the site and CSVs. The source CSV's `[AUTHOR_PROFILE_LINK_PLACEHOLDER]` destination values are intentionally preserved; replace them with real destination URLs before using the Pinterest copy.
