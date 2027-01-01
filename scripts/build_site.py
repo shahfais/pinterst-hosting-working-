@@ -11,12 +11,17 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[1]
 CSV_PATH = ROOT / "pinterest-seo-60-keywords-2027-01-01.csv"
 VIDEO_DIR = ROOT / "videos"
+THUMBNAIL_DIR = ROOT / "assets" / "thumbnails"
 SITE_URL = "https://shahfais.github.io/pinterst-hosting-working-"
+THUMBNAIL_SECONDS = 6
+THUMBNAIL_FRAME = f"00:{THUMBNAIL_SECONDS:02d} ({THUMBNAIL_SECONDS} seconds)"
 LINK_FIELDS = [
     "Website Page Link",
     "Website Video Link",
     "Video Filename",
     "Video Status",
+    "Video Thumbnail Frame",
+    "Video Thumbnail Link",
 ]
 
 
@@ -30,7 +35,7 @@ def read_csv() -> tuple[list[dict[str, str]], list[str]]:
 
 def write_csv(path: Path, fields: list[str], rows: list[dict[str, str]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -51,6 +56,18 @@ def relative_video_url(path: Path) -> str:
 
 def absolute_video_url(path: Path) -> str:
     return SITE_URL + "/" + relative_video_url(path)
+
+
+def thumbnail_path(number: int) -> Path:
+    return THUMBNAIL_DIR / f"{number:02d}.jpg"
+
+
+def relative_thumbnail_url(number: int) -> str:
+    return f"assets/thumbnails/{number:02d}.jpg"
+
+
+def absolute_thumbnail_url(number: int) -> str:
+    return SITE_URL + "/" + relative_thumbnail_url(number)
 
 
 def page_url(number: int) -> str:
@@ -112,13 +129,19 @@ def card_html(row: dict[str, str], video: Path | None) -> str:
     schedule = esc(row.get("Schedule Slot", ""))
     if video:
         relative = relative_video_url(video)
+        thumbnail = thumbnail_path(number)
+        if not thumbnail.is_file():
+            raise FileNotFoundError(f"Missing 6-second thumbnail for video {number}: {thumbnail}")
+        poster = relative_thumbnail_url(number)
         size_mb = video.stat().st_size / (1024 * 1024)
         media = f"""
 <div class="video-frame">
-  <video controls preload="none" playsinline poster="assets/video-poster.svg" src="{esc(relative)}" aria-label="{title} video"></video>
+  <video controls preload="none" playsinline poster="{esc(poster)}" src="{esc(relative)}" aria-label="{title} video"></video>
 </div>
+<p class="thumbnail-note">Video thumbnail frame: {THUMBNAIL_FRAME}</p>
 <div class="card-actions">
   <a class="text-link" href="{esc(relative)}" target="_blank" rel="noopener">Open video file</a>
+  <a class="text-link" href="{esc(poster)}" target="_blank" rel="noopener">View 00:06 thumbnail</a>
   <span class="file-size">{size_mb:.1f} MB</span>
 </div>"""
     else:
@@ -126,7 +149,8 @@ def card_html(row: dict[str, str], video: Path | None) -> str:
 <div class="missing-video">
   <span class="missing-icon" aria-hidden="true">!</span>
   <div><strong>Video not provided</strong><p>This Drive folder has no MP4 for this entry.</p></div>
-</div>"""
+</div>
+<p class="thumbnail-note">Thumbnail frame unavailable - video missing.</p>"""
     return f"""
 <article class="video-card" id="{anchor}" data-category="{esc(category)}" data-board="{esc(board)}" data-status="{status}" data-search="{esc(search_text)}">
   <div class="card-topline">
@@ -158,6 +182,14 @@ def build() -> None:
         row["Website Video Link"] = absolute_video_url(video) if video else ""
         row["Video Filename"] = video.name if video else ""
         row["Video Status"] = "Available" if video else "Missing from Drive folder"
+        if video:
+            if not thumbnail_path(number).is_file():
+                raise FileNotFoundError(f"Missing 6-second thumbnail for video {number}")
+            row["Video Thumbnail Frame"] = THUMBNAIL_FRAME
+            row["Video Thumbnail Link"] = absolute_thumbnail_url(number)
+        else:
+            row["Video Thumbnail Frame"] = "N/A - video missing"
+            row["Video Thumbnail Link"] = ""
         link_rows.append(
             {
                 "#": row["#"],
@@ -166,12 +198,23 @@ def build() -> None:
                 "Website Video Link": row["Website Video Link"],
                 "Video Filename": row["Video Filename"],
                 "Video Status": row["Video Status"],
+                "Video Thumbnail Frame": row["Video Thumbnail Frame"],
+                "Video Thumbnail Link": row["Video Thumbnail Link"],
             }
         )
     write_csv(CSV_PATH, fields, rows)
     write_csv(
         ROOT / "video-links.csv",
-        ["#", "Keyword", "Website Page Link", "Website Video Link", "Video Filename", "Video Status"],
+        [
+            "#",
+            "Keyword",
+            "Website Page Link",
+            "Website Video Link",
+            "Video Filename",
+            "Video Status",
+            "Video Thumbnail Frame",
+            "Video Thumbnail Link",
+        ],
         link_rows,
     )
 
@@ -207,7 +250,7 @@ def build() -> None:
       <div class="hero-copy">
         <p class="eyebrow">PINTEREST SEO · VIDEO LIBRARY</p>
         <h1>Ideas worth saving.<br><span>Videos worth sharing.</span></h1>
-        <p class="hero-description">A ready-to-browse collection of slow cooker inspiration, creator mentions, Pinterest copy, board ideas, and a 30-day pin schedule.</p>
+        <p class="hero-description">A ready-to-browse collection of slow cooker inspiration, creator mentions, Pinterest copy, board ideas, and a 30-day pin schedule. Every available video includes a thumbnail captured at 00:06 (6 seconds).</p>
         <div class="hero-actions">
           <a class="button" href="#videos">Browse the videos</a>
           <a class="button button-secondary" href="video-links.csv">Download video links</a>
@@ -235,7 +278,7 @@ def build() -> None:
           <p class="eyebrow">THE COLLECTION</p>
           <h2>Find your next pin</h2>
         </div>
-        <p>Search by recipe, creator, board, or schedule. Press play to load a video.</p>
+        <p>Search by recipe, creator, board, or schedule. Press play to load a video. Thumbnail posters use the frame at 00:06 (6 seconds).</p>
       </div>
       <div class="filters" aria-label="Video filters">
         <label class="search-label"><span>Search</span><input id="search" type="search" placeholder="Try “chicken” or “Day 12”"></label>
@@ -255,7 +298,7 @@ def build() -> None:
         <h2>One idea for every pin slot</h2>
         <p>Each entry includes its board suggestion and schedule slot from the supplied CSV. Use the filters above to find a day, then open the video or copy its link.</p>
       </div>
-      <div class="plan-note"><strong>Need the links?</strong><p>The updated SEO CSV and <a href="video-links.csv">video-links.csv</a> contain a website page link and a direct video file link for every available entry.</p></div>
+      <div class="plan-note"><strong>Need the links and thumbnail times?</strong><p>The updated SEO CSV and <a href="video-links.csv">video-links.csv</a> contain website page links, direct video links, and the 00:06 (6-second) thumbnail frame for every available entry.</p></div>
     </section>
 
     <section class="availability-note">
