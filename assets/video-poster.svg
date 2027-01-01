@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17223b"/>
+      <stop offset="1" stop-color="#304563"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f27a5c"/>
+      <stop offset="1" stop-color="#e45b3f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="690" cy="120" r="230" fill="#e45b3f" opacity="0.13"/>
+  <circle cx="80" cy="900" r="280" fill="#0f766e" opacity="0.18"/>
+  <text x="70" y="100" fill="#aeb8ca" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="4">PINTERST HOSTING WORKING</text>
+  <circle cx="400" cy="475" r="105" fill="url(#accent)"/>
+  <path d="M370 415 L495 475 L370 535 Z" fill="#ffffff"/>
+  <text x="400" y="650" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="42" font-weight="700">Play video</text>
+  <text x="400" y="700" text-anchor="middle" fill="#aeb8ca" font-family="Arial, sans-serif" font-size="24">Pinterest video library</text>
+</svg>
