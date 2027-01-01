@@ -2,11 +2,13 @@
 
 A static Pinterest SEO video library built from the supplied 60-row keyword CSV and the videos in the provided Google Drive folder.
 
-## Published site
+## Site and publication
 
-- Website: https://shahfais.github.io/pinterst-hosting-working-/
+- Expected website URL after Pages is enabled: https://shahfais.github.io/pinterst-hosting-working-/
 - Video link report: `video-links.csv`
 - Updated SEO CSV (with website page and direct video links appended): `pinterest-seo-60-keywords-2027-01-01.csv`
+
+To publish, a repository administrator can open **Settings → Pages → Build and deployment → Source → Deploy from a branch**, select `arena/5eb89fd4-pinterst-hosting-working`, and choose `/` as the folder. The current GitHub integration received HTTP 403 when attempting to enable Pages through the API, so this setting must be completed in GitHub (or by reconnecting Arena's GitHub integration with Pages/admin permission).
 
 ## Contents
 

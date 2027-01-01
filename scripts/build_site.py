@@ -125,7 +125,7 @@ def card_html(row: dict[str, str], video: Path | None) -> str:
         media = """
 <div class="missing-video">
   <span class="missing-icon" aria-hidden="true">!</span>
-  <div><strong>Video not provided</strong><p>This Drive folder has no MP4 for entry 16–20.</p></div>
+  <div><strong>Video not provided</strong><p>This Drive folder has no MP4 for this entry.</p></div>
 </div>"""
     return f"""
 <article class="video-card" id="{anchor}" data-category="{esc(category)}" data-board="{esc(board)}" data-status="{status}" data-search="{esc(search_text)}">
